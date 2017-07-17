@@ -47,7 +47,8 @@ The following document explains how to set up OpenCV on Visual Studio using cmak
 - Based on exactly the same reason, you shouldn't use property sheet nor write the full path in your source code.
 - Let cmake handle the path, and you concentrate on your algorithm.
 - To make the header file more universal against OpenCV, you should only include
-```
+
+```c
 #include <opencv2/opencv.hpp>
 ```
 - This header file is a special file.  It includes all the available modules in OpenCV.
@@ -55,20 +56,24 @@ The following document explains how to set up OpenCV on Visual Studio using cmak
    - If you build OpenCV with CUDA, you'll automatically include cuda related modules, respectively
 - For exmpale, in OpenCV 3 series, the imwrite/imread has moved to "imgcodecs" module, when the same functions still remain in "highgui" module in OpenCV 2.4 series.
 - To handle the difference, you need to write something like this.
+```c
   #include <core.hpp>
   #include <highgui.hpp>
   #if CV_VERSION_MAJOR == 3
   #include <imgcodecs.hpp>
   #endif
+```
 - Now this #if approach is UGLY.  It just a waist of lines.
 - Just write one line instead of it
+```c
   #include <opencv2/opencv.hpp>
+```
 - Now as a con for this, it may take a longer time for compilation, since this opencv.hpp includes all available header in OpenCV. Correct, it will probably take longer time for the compilation, but how long ?
 - I havn't major it, and neither do I imagine to measure the difference. I'm very confident that taking care of the compilation time is very small problem compared to taking care of multiple version of OpenCV
 - Just write one line.  IT"S WORTH DOING IT.
 
 
-3. CMake
+# CMake
 - So, using cmake will make your life much more easier
 - Especially if you have to read/write a code from your colleague which uses a different version of OpenCV, you might want to have a war with your colleague at the end.
 - Don't worry just follow the following procedure to avoid the war.
@@ -80,22 +85,22 @@ The following document explains how to set up OpenCV on Visual Studio using cmak
 
 Let's dig in to each procedure
 
-3.1. Build OpenCV using cmake and install it to any location
+## Build OpenCV using cmake and install it to any location
 - This step is optional, but it comes at the beginning
 - It might work by getting the pre-build OpenCV from the official site, but I really recommend you to build OpenCV from the source code.
 - Just remember where you installed it.
 
-3.2. Set environment variable "OPENCV_DIR" and point your INSTALL_DIR
+## Set environment variable "OPENCV_DIR" and point your INSTALL_DIR
 - This is the key point.
 - If you set OPENCV_DIR variable on your system, cmake will refer it.
 - For instance, my computer holds such a path in OPENCV_DIR
   C:\opencv\build\install
 - This trick will work for known Linux distributions and probably for Mac(probably)
 
-3.3 Use CMake to build your OpenCV project and use Find_package(OpenCV)
+## Use CMake to build your OpenCV project and use Find_package(OpenCV)
 - At last, the cmake comes
 - For a simple program, your CMakeLists.txt should look something like following
-
+```cmake
 cmake_minimum_required(VERSION 2.8)
 
 project(universalOpenCV)
@@ -107,7 +112,7 @@ find_package(OpenCV REQUIRED)
 include_directories(${OpenCV_INCLUDE_DIRS})
 
 target_link_libraries(program ${OpenCV_LIBS})
-
+```
 
 - Very nice and clean, isn't it ?
 - The include path and the library path will be handled nice and clean by cmake
@@ -119,6 +124,3 @@ target_link_libraries(program ${OpenCV_LIBS})
 Have a nice and "universal" OpenCV life !
 
 
-
-
-1. Get rid of hard coding
